@@ -153,6 +153,18 @@ td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}td.r,t
 /* cards keep their natural height; the list scrolls instead of squeezing them */
 .players,.acts{grid-auto-rows:max-content}
 .pcard>*,.act>*{flex-shrink:0}
+/* garage */
+.bstage{flex:1;position:relative;margin:6px 6px 12px}
+#bsvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+#bsvg text{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;pointer-events:none}
+.part{cursor:grab}
+.part.drag{filter:drop-shadow(0 10px 6px rgba(0,0,0,.35))}
+.part.home{transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.slot *{fill:rgba(255,255,255,.1);stroke:#fff;stroke-width:2.5px;stroke-dasharray:7 6}
+#veh{transition:transform 2.3s cubic-bezier(.55,0,.85,.35)}
+.spin .whl{animation:spin .3s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bq.pulse{animation:nudge .9s infinite;transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:700px){.acts{grid-template-columns:repeat(3,minmax(0,1fr))}.ans{max-width:760px;margin:0 auto;width:100%}}
 </style>
@@ -202,6 +214,13 @@ td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}td.r,t
  <div class="wbtns"><button class="round" id="wClear" aria-label="Start this letter again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button><button class="round" id="wHear" aria-label="Hear it again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
 </section>
 
+<section id="build" class="scr">
+ <div class="sea"><svg viewBox="0 0 400 28" preserveAspectRatio="none"><path d="M0 14Q50 0 100 14T200 14T300 14T400 14V28H0Z"/></svg></div>
+ <div class="bar"><button class="icon" id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg></button>
+  <div class="tutor"><svg class="crab" viewBox="0 0 120 100" data-say><use href="#crab"/><path class="mouth" d="M52 68Q60 76 68 68" stroke="#7a2412" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div class="bub" id="bBub"></div></div></div>
+ <div class="bstage"><svg id="bsvg" viewBox="0 0 400 450" preserveAspectRatio="xMidYMid meet"></svg></div>
+</section>
+
 <section id="reward" class="scr">
  <svg class="big" viewBox="0 0 100 100"><use href="#gstar"/></svg>
  <h2 id="rTxt"></h2>
@@ -246,14 +265,14 @@ td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}td.r,t
 {
 const $=s=>document.querySelector(s);
 const L={
-en:{code:'en-GB',grown:'Grown-ups',grpN:'Numbers',grpL:'Letters',w:{abc:'ABC',name:'My name',animals:'Animals'},trBig:'Trace the big letter!',trSmall:'Now the small one!',trName:"Let's write your name!",nameDone:'You wrote your name!',trWord:"Let's write it!",follow:'Follow the dotted line.',ln:'ay|bee|see|dee|ee|ef|jee|aitch|eye|jay|kay|el|em|en|oh|pee|cue|ar|ess|tee|you|vee|double you|ex|why|zed',an:['cat','dog','cow','pig','fish','duck','horse','lion','frog','bear','mouse','owl'],play:'Play',hiS:'Hi! What shall we play?',who:"Who's playing?",addP:'Add player',hi:'Hi {n}! What shall we play?',acts:{pop:'Bubbles',count:'Count',quick:'Quick look',more:'More',add:'Add',sub:'Take away'},popQ:'Pop the bubbles and count!',popDone:'{n} bubbles!',countQ:'How many are there?',quickQ:'Look quickly! How many?',moreQ:'Which side has more?',addA:'Here are {a}.',addB:'And {b} more!',addQ:'How many now?',subA:'Here are {a}.',subB:'Bye-bye to {b}!',subQ:'How many are left?',together:"Let's count together.",isN:"It's {n}!",isOne:"It's 1!",moreThan:'{a} is more than {b}.',praise:['Yes!','You got it!','Great counting!',"That's right!"],again:'Now you try.',star:'You earned a star!',home:'Home',up:"Ooh, let's try harder ones!"},
-pt:{code:'pt-PT',grown:'Adultos',grpN:'Números',grpL:'Letras',w:{abc:'ABC',name:'O meu nome',animals:'Animais'},trBig:'Desenha a letra grande!',trSmall:'Agora a pequenina!',trName:'Vamos escrever o teu nome!',nameDone:'Escreveste o teu nome!',trWord:'Vamos escrever!',follow:'Segue o tracejado.',ln:'á|bê|cê|dê|é|efe|guê|agá|i|jota|capa|ele|eme|ene|ó|pê|quê|erre|esse|tê|u|vê|dâblio|xis|ípsilon|zê',an:['gato','cão','vaca','porco','peixe','pato','cavalo','leão','sapo','urso','rato','mocho'],play:'Jogar',hiS:'Olá! O que vamos jogar?',who:'Quem vai jogar?',addP:'Novo jogador',hi:'Olá {n}! O que vamos jogar?',acts:{pop:'Bolhas',count:'Contar',quick:'Olhar rápido',more:'Mais',add:'Somar',sub:'Tirar'},popQ:'Rebenta as bolhas e conta!',popDone:'{n} bolhas!',countQ:'Quantos há?',quickQ:'Olha depressa! Quantos são?',moreQ:'Que lado tem mais?',addA:'Aqui estão {a}.',addB:'E mais {b}!',addQ:'Quantos são agora?',subA:'Aqui estão {a}.',subB:'Adeus a {b}!',subQ:'Quantos ficaram?',together:'Vamos contar juntos.',isN:'São {n}!',isOne:'É 1!',moreThan:'{a} é mais do que {b}.',praise:['Sim!','Conseguiste!','Muito bem!','Isso mesmo!'],again:'Agora tu.',star:'Ganhaste uma estrela!',home:'Início',up:'Vamos tentar mais difíceis!'},
-sv:{code:'sv-SE',grown:'Vuxna',grpN:'Siffror',grpL:'Bokstäver',w:{abc:'ABC',name:'Mitt namn',animals:'Djur'},trBig:'Rita den stora bokstaven!',trSmall:'Nu den lilla!',trName:'Nu skriver vi ditt namn!',nameDone:'Du skrev ditt namn!',trWord:'Nu skriver vi!',follow:'Följ den prickade linjen.',ln:'a|be|se|de|e|eff|ge|hå|i|ji|kå|ell|emm|enn|o|pe|ku|ärr|ess|te|u|ve|dubbel-ve|ex|y|säta|å|ä|ö',an:['katt','hund','ko','gris','fisk','anka','häst','lejon','groda','björn','mus','uggla'],play:'Spela',hiS:'Hej! Vad ska vi leka?',who:'Vem spelar?',addP:'Ny spelare',hi:'Hej {n}! Vad ska vi leka?',acts:{pop:'Bubblor',count:'Räkna',quick:'Snabbtitt',more:'Flest',add:'Plus',sub:'Minus'},popQ:'Smäll bubblorna och räkna!',popDone:'{n} bubblor!',countQ:'Hur många är det?',quickQ:'Titta snabbt! Hur många?',moreQ:'Vilken sida har flest?',addA:'Här är {a}.',addB:'Och {b} till!',addQ:'Hur många nu?',subA:'Här är {a}.',subB:'Hej då till {b}!',subQ:'Hur många är kvar?',together:'Vi räknar tillsammans.',isN:'Det är {n}!',isOne:'Det är 1!',moreThan:'{a} är fler än {b}.',praise:['Ja!','Du klarade det!','Jättebra!','Precis!'],again:'Nu får du försöka.',star:'Du fick en stjärna!',home:'Hem',up:'Nu provar vi svårare!'},
-nl:{code:'nl-NL',grown:'Ouders',grpN:'Cijfers',grpL:'Letters',w:{abc:'ABC',name:'Mijn naam',animals:'Dieren'},trBig:'Trek de grote letter over!',trSmall:'Nu de kleine!',trName:'We gaan je naam schrijven!',nameDone:'Je hebt je naam geschreven!',trWord:'Laten we het schrijven!',follow:'Volg de stippellijn.',ln:'aa|bee|cee|dee|ee|ef|gee|haa|ie|jee|kaa|el|em|en|oo|pee|kuu|er|es|tee|uu|vee|wee|iks|ypsilon|zet',an:['kat','hond','koe','varken','vis','eend','paard','leeuw','kikker','beer','muis','uil'],play:'Spelen',hiS:'Hoi! Wat gaan we spelen?',who:'Wie speelt er?',addP:'Nieuwe speler',hi:'Hoi {n}! Wat gaan we spelen?',acts:{pop:'Bellen',count:'Tellen',quick:'Snel kijken',more:'Meer',add:'Erbij',sub:'Eraf'},popQ:'Prik de bellen en tel!',popDone:'{n} bellen!',countQ:'Hoeveel zijn er?',quickQ:'Kijk snel! Hoeveel?',moreQ:'Welke kant heeft meer?',addA:'Hier zijn er {a}.',addB:'En nog {b} erbij!',addQ:'Hoeveel nu?',subA:'Hier zijn er {a}.',subB:'Dag dag, {b}!',subQ:'Hoeveel zijn er over?',together:'Laten we samen tellen.',isN:'Het zijn er {n}!',isOne:'Het is er 1!',moreThan:'{a} is meer dan {b}.',praise:['Ja!','Goed zo!','Knap gedaan!','Precies!'],again:'Probeer jij maar.',star:'Je hebt een ster verdiend!',home:'Thuis',up:'Nu proberen we moeilijkere!'}};
+en:{code:'en-GB',grpB:'Garage',bCar:"Let's build the race car!",bMoto:"Let's build the motorbike!",bTruck:"Let's build the truck!",bHow:'Drag each part to its place.',bDone:'Vroom! It works!',bTry:'Not that spot. Try another one!',grown:'Grown-ups',grpN:'Numbers',grpL:'Letters',w:{abc:'ABC',name:'My name',animals:'Animals'},trBig:'Trace the big letter!',trSmall:'Now the small one!',trName:"Let's write your name!",nameDone:'You wrote your name!',trWord:"Let's write it!",follow:'Follow the dotted line.',ln:'ay|bee|see|dee|ee|ef|jee|aitch|eye|jay|kay|el|em|en|oh|pee|cue|ar|ess|tee|you|vee|double you|ex|why|zed',an:['cat','dog','cow','pig','fish','duck','horse','lion','frog','bear','mouse','owl'],play:'Play',hiS:'Hi! What shall we play?',who:"Who's playing?",addP:'Add player',hi:'Hi {n}! What shall we play?',acts:{pop:'Bubbles',count:'Count',quick:'Quick look',more:'More',add:'Add',sub:'Take away',build:'Build'},popQ:'Pop the bubbles and count!',popDone:'{n} bubbles!',countQ:'How many are there?',quickQ:'Look quickly! How many?',moreQ:'Which side has more?',addA:'Here are {a}.',addB:'And {b} more!',addQ:'How many now?',subA:'Here are {a}.',subB:'Bye-bye to {b}!',subQ:'How many are left?',together:"Let's count together.",isN:"It's {n}!",isOne:"It's 1!",moreThan:'{a} is more than {b}.',praise:['Yes!','You got it!','Great counting!',"That's right!"],again:'Now you try.',star:'You earned a star!',home:'Home',up:"Ooh, let's try harder ones!"},
+pt:{code:'pt-PT',grpB:'Oficina',bCar:'Vamos construir o carro de corrida!',bMoto:'Vamos construir a mota!',bTruck:'Vamos construir o camião!',bHow:'Arrasta cada peça para o seu lugar.',bDone:'Vrum! Funciona!',bTry:'Aí não. Tenta outro sítio!',grown:'Adultos',grpN:'Números',grpL:'Letras',w:{abc:'ABC',name:'O meu nome',animals:'Animais'},trBig:'Desenha a letra grande!',trSmall:'Agora a pequenina!',trName:'Vamos escrever o teu nome!',nameDone:'Escreveste o teu nome!',trWord:'Vamos escrever!',follow:'Segue o tracejado.',ln:'á|bê|cê|dê|é|efe|guê|agá|i|jota|capa|ele|eme|ene|ó|pê|quê|erre|esse|tê|u|vê|dâblio|xis|ípsilon|zê',an:['gato','cão','vaca','porco','peixe','pato','cavalo','leão','sapo','urso','rato','mocho'],play:'Jogar',hiS:'Olá! O que vamos jogar?',who:'Quem vai jogar?',addP:'Novo jogador',hi:'Olá {n}! O que vamos jogar?',acts:{pop:'Bolhas',count:'Contar',quick:'Olhar rápido',more:'Mais',add:'Somar',sub:'Tirar',build:'Construir'},popQ:'Rebenta as bolhas e conta!',popDone:'{n} bolhas!',countQ:'Quantos há?',quickQ:'Olha depressa! Quantos são?',moreQ:'Que lado tem mais?',addA:'Aqui estão {a}.',addB:'E mais {b}!',addQ:'Quantos são agora?',subA:'Aqui estão {a}.',subB:'Adeus a {b}!',subQ:'Quantos ficaram?',together:'Vamos contar juntos.',isN:'São {n}!',isOne:'É 1!',moreThan:'{a} é mais do que {b}.',praise:['Sim!','Conseguiste!','Muito bem!','Isso mesmo!'],again:'Agora tu.',star:'Ganhaste uma estrela!',home:'Início',up:'Vamos tentar mais difíceis!'},
+sv:{code:'sv-SE',grpB:'Verkstad',bCar:'Nu bygger vi racerbilen!',bMoto:'Nu bygger vi motorcykeln!',bTruck:'Nu bygger vi lastbilen!',bHow:'Dra varje del till rätt plats.',bDone:'Brum! Den fungerar!',bTry:'Inte där. Prova en annan plats!',grown:'Vuxna',grpN:'Siffror',grpL:'Bokstäver',w:{abc:'ABC',name:'Mitt namn',animals:'Djur'},trBig:'Rita den stora bokstaven!',trSmall:'Nu den lilla!',trName:'Nu skriver vi ditt namn!',nameDone:'Du skrev ditt namn!',trWord:'Nu skriver vi!',follow:'Följ den prickade linjen.',ln:'a|be|se|de|e|eff|ge|hå|i|ji|kå|ell|emm|enn|o|pe|ku|ärr|ess|te|u|ve|dubbel-ve|ex|y|säta|å|ä|ö',an:['katt','hund','ko','gris','fisk','anka','häst','lejon','groda','björn','mus','uggla'],play:'Spela',hiS:'Hej! Vad ska vi leka?',who:'Vem spelar?',addP:'Ny spelare',hi:'Hej {n}! Vad ska vi leka?',acts:{pop:'Bubblor',count:'Räkna',quick:'Snabbtitt',more:'Flest',add:'Plus',sub:'Minus',build:'Bygg'},popQ:'Smäll bubblorna och räkna!',popDone:'{n} bubblor!',countQ:'Hur många är det?',quickQ:'Titta snabbt! Hur många?',moreQ:'Vilken sida har flest?',addA:'Här är {a}.',addB:'Och {b} till!',addQ:'Hur många nu?',subA:'Här är {a}.',subB:'Hej då till {b}!',subQ:'Hur många är kvar?',together:'Vi räknar tillsammans.',isN:'Det är {n}!',isOne:'Det är 1!',moreThan:'{a} är fler än {b}.',praise:['Ja!','Du klarade det!','Jättebra!','Precis!'],again:'Nu får du försöka.',star:'Du fick en stjärna!',home:'Hem',up:'Nu provar vi svårare!'},
+nl:{code:'nl-NL',grpB:'Garage',bCar:'We bouwen de raceauto!',bMoto:'We bouwen de motor!',bTruck:'We bouwen de vrachtwagen!',bHow:'Sleep elk onderdeel naar de juiste plek.',bDone:'Vroem! Hij doet het!',bTry:'Niet daar. Probeer een andere plek!',grown:'Ouders',grpN:'Cijfers',grpL:'Letters',w:{abc:'ABC',name:'Mijn naam',animals:'Dieren'},trBig:'Trek de grote letter over!',trSmall:'Nu de kleine!',trName:'We gaan je naam schrijven!',nameDone:'Je hebt je naam geschreven!',trWord:'Laten we het schrijven!',follow:'Volg de stippellijn.',ln:'aa|bee|cee|dee|ee|ef|gee|haa|ie|jee|kaa|el|em|en|oo|pee|kuu|er|es|tee|uu|vee|wee|iks|ypsilon|zet',an:['kat','hond','koe','varken','vis','eend','paard','leeuw','kikker','beer','muis','uil'],play:'Spelen',hiS:'Hoi! Wat gaan we spelen?',who:'Wie speelt er?',addP:'Nieuwe speler',hi:'Hoi {n}! Wat gaan we spelen?',acts:{pop:'Bellen',count:'Tellen',quick:'Snel kijken',more:'Meer',add:'Erbij',sub:'Eraf',build:'Bouwen'},popQ:'Prik de bellen en tel!',popDone:'{n} bellen!',countQ:'Hoeveel zijn er?',quickQ:'Kijk snel! Hoeveel?',moreQ:'Welke kant heeft meer?',addA:'Hier zijn er {a}.',addB:'En nog {b} erbij!',addQ:'Hoeveel nu?',subA:'Hier zijn er {a}.',subB:'Dag dag, {b}!',subQ:'Hoeveel zijn er over?',together:'Laten we samen tellen.',isN:'Het zijn er {n}!',isOne:'Het is er 1!',moreThan:'{a} is meer dan {b}.',praise:['Ja!','Goed zo!','Knap gedaan!','Precies!'],again:'Probeer jij maar.',star:'Je hebt een ster verdiend!',home:'Thuis',up:'Nu proberen we moeilijkere!'}};
 // level tables: max number per level (4 levels)
 const SK={pop:[3,4,6,10],count:[3,5,7,10],quick:[3,5,6,10],more:[5,6,8,10],add:[3,5,7,10],sub:[3,5,7,10]};
 const BY_AGE={2:['pop','count'],4:['count','quick','more','add','pop'],5:['count','quick','more','add','sub']};
-const START={2:{},4:{},5:{count:2,quick:1,more:1}};
+const START={2:{},4:{},5:{count:2,quick:1,more:1,build:1}};
 const OBJ=[['shell','#ff7a59'],['fish','#f2b632'],['star','#ff5d73'],['pebble','#7d8f9c']];
 const PCOL=['#0f7c8c','#ff6b4a','#2a9d6f','#8a5cc2','#e09a12'];
 const ROUNDS=5;
@@ -365,6 +384,7 @@ function renderHome(){
   name:`<span class="peb" style="background:${P.color}">${esc(P.name[0]||'?').toUpperCase()}</span>`,
   animals:`<span class="emo">${ANIMOJI[(wr().an[S.lang]||0)%ANIMOJI.length]}</span>`};
  $('#acts').insertAdjacentHTML('afterbegin',`<span class="grp">${t.grpN}</span>`);
+ $('#acts').insertAdjacentHTML('beforeend',`<span class="grp">${t.grpB}</span><div class="act" role="button" tabindex="0" data-k="build"><svg class="pic" viewBox="0 0 100 86"><path d="M6 62Q8 46 26 45L42 43Q50 32 62 33L76 40Q92 41 96 54V62Z" fill="#e63946"/><path d="M4 30h18v5H4z" fill="#333"/><circle cx="26" cy="64" r="11" fill="#1d1d1d"/><circle cx="26" cy="64" r="5" fill="#c9cdd2"/><circle cx="78" cy="64" r="11" fill="#1d1d1d"/><circle cx="78" cy="64" r="5" fill="#c9cdd2"/><circle cx="58" cy="36" r="6" fill="#ffd23f"/></svg><b>${t.acts.build}</b><span class="pips">${[0,1,2,3].map(j=>`<i class="${j<=skill(P,'build').lv?'on':''}"></i>`).join('')}</span></div>`);
  $('#acts').insertAdjacentHTML('beforeend',`<span class="grp">${t.grpL}</span>`+WKINDS.map(k=>`<div class="act" role="button" tabindex="0" data-k="${k}">${wpic[k]}<b>${t.w[k]}</b></div>`).join(''));
  $('#shelf').innerHTML=(P.stickers||[]).slice(-24).map(s=>`<svg viewBox="0 0 100 100" style="color:${s[1]}"><use href="#${s[0]}"/></svg>`).join('');
  show('home');save();
@@ -702,11 +722,123 @@ $('#wHear').onclick=()=>{if(!WS)return;hush();if(WS.k==='abc'){const U=ALPHA[S.l
 $('#wBack').onclick=()=>renderHome();
 let rsT=null;window.addEventListener('resize',()=>{if(!$('#write').classList.contains('on')||!WS)return;clearTimeout(rsT);rsT=setTimeout(()=>openPage(false),200)});
 
+/* ---------- garage: drag the parts onto the frame ---------- */
+const WHL=(x,y,r)=>`<g class="whl"><circle cx="${x}" cy="${y}" r="${r}" fill="#1d1d1d"/><circle cx="${x}" cy="${y}" r="${r*.5}" fill="#c9cdd2"/><path d="M${x} ${y-r*.42}v${r*.84}M${x-r*.42} ${y}h${r*.84}" stroke="#7a8088" stroke-width="4"/></g>`;
+// coordinates are the finished vehicle; 'order' = which parts become slots first (smaller kids get fewer)
+const VEH={
+ car:{say:'bCar',frame:'<path d="M58 200H342M95 200v12M305 200v12M58 200 46 180M342 200l16-16"/>',
+  parts:{body:'<path d="M30 200Q36 168 100 164L160 158Q190 132 232 134L290 152Q352 156 372 186V200Z" fill="#e63946"/><path d="M70 184H344" stroke="#fff" stroke-width="6"/><path d="M188 154Q204 140 228 142L252 154Z" fill="#9ad1e6"/>',
+   wing:'<path d="M20 116h64v14H20z" fill="#222"/><path d="M46 130v34M62 130v32" stroke="#222" stroke-width="6"/>',helmet:'<circle cx="212" cy="134" r="17" fill="#ffd23f"/><path d="M213 126h14a9 9 0 0 1 0 13h-14z" fill="#1d3557"/>',
+   rw:WHL(95,212,30),fw:WHL(305,212,30),light:'<path d="M356 168l18 6v10l-18-3z" fill="#fff3a0" stroke="#333" stroke-width="2"/>'},
+  draw:['body','wing','helmet','rw','fw','light'],order:['rw','fw','body','wing','helmet','light']},
+ moto:{say:'bMoto',frame:'<path d="M110 205 170 150 265 128 300 205M170 150 200 205H110"/>',
+  parts:{exhaust:'<path d="M200 200 120 192H90" stroke="#c0c6cc" stroke-width="10" stroke-linecap="round" fill="none"/>',engine:'<rect x="172" y="160" width="56" height="38" rx="8" fill="#9aa3ad"/><path d="M180 170h40M180 180h40M180 190h40" stroke="#5f6770" stroke-width="4"/>',
+   seat:'<path d="M108 140Q140 124 182 136L180 151Q140 151 110 151Z" fill="#2b2b2b"/>',tank:'<path d="M180 140Q190 110 235 112Q264 116 264 132L248 151L190 153Z" fill="#1e88e5"/><path d="M196 125Q222 115 248 123" stroke="#fff" stroke-width="5" fill="none"/>',
+   light:'<path d="M258 106 286 100" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/><circle cx="292" cy="132" r="13" fill="#ffe066" stroke="#2b2b2b" stroke-width="4"/>',rw:WHL(110,205,34),fw:WHL(300,205,34)},
+  draw:['exhaust','engine','seat','tank','light','rw','fw'],order:['rw','fw','tank','seat','engine','light','exhaust']},
+ truck:{say:'bTruck',frame:'<path d="M40 196H372M90 196v10M150 196v10M320 196v10"/>',
+  parts:{box:'<rect x="36" y="96" width="216" height="94" rx="8" fill="#219ebc"/><path d="M62 110v66M92 110v66M122 110v66M152 110v66M182 110v66M212 110v66" stroke="#ffffff66" stroke-width="5"/>',
+   stack:'<rect x="250" y="58" width="12" height="62" rx="5" fill="#c0c6cc"/>',cab:'<path d="M262 196V118Q262 100 280 100H330Q348 100 356 120L372 150V196Z" fill="#ffb703"/><path d="M296 112H330Q340 112 346 124L356 146H296Z" fill="#9ad1e6"/>',
+   light:'<rect x="364" y="160" width="12" height="16" rx="3" fill="#fff3a0" stroke="#333" stroke-width="2"/>',rw1:WHL(90,208,27),rw2:WHL(150,208,27),fw:WHL(320,208,27)},
+  draw:['box','stack','cab','light','rw1','rw2','fw'],order:['rw1','fw','cab','box','rw2','stack','light']}};
+const DOTS={1:[[50,50]],2:[[25,25],[75,75]],3:[[22,22],[50,50],[78,78]],4:[[25,25],[75,25],[25,75],[75,75]],5:[[22,22],[78,22],[50,50],[22,78],[78,78]],6:[[25,18],[75,18],[25,50],[75,50],[25,82],[75,82]]};
+const bsvg=$('#bsvg');let BS=null;
+function badge(q,lab){
+ const r=lab.dots?24:lab.v.length>2?24:19,fill=q?'#ffd23f':'#fff';
+ const inner=lab.dots?DOTS[lab.dots].map(([x,y])=>`<circle cx="${(x-50)/50*r*.62}" cy="${(y-50)/50*r*.62}" r="${r*.17}" fill="#1d2a2e"/>`).join('')
+  :`<text y="${lab.v.length>2?6:8}" text-anchor="middle" font-size="${lab.v.length>2?17:23}" font-weight="800" fill="#1d2a2e">${esc(lab.v)}</text>`;
+ return `<circle r="${r}" fill="${fill}" stroke="#1d2a2e" stroke-width="3"/>${inner}`;
+}
+function buildLabels(n,lv){
+ const pickN=(lo,hi)=>{const a=[];while(a.length<n){const v=rnd(lo,hi);if(!a.includes(v))a.push(v)}return a};
+ if(lv===0)return pickN(1,P.age>=5?9:Math.max(n,6)).map(v=>({q:{v:String(v)},a:{v:String(v)},say:String(v)}));
+ if(lv===1)return pickN(1,6).map(v=>({q:{dots:v},a:{v:String(v)},say:String(v)}));
+ if(lv===2){const A=[...ALPHA[S.lang]],out=[];while(out.length<n){const c=pick(A);if(!out.some(o=>o.q.v===c))out.push({q:{v:c},a:{v:c.toLowerCase()},letter:c})}return out}
+ return pickN(2,10).map(v=>{const x=rnd(1,v-1);return{q:{v:x+'+'+(v-x)},a:{v:String(v)},say:String(v)}});
+}
+function startBuild(){
+ const order=['car','moto','truck'],vi=(P.bIdx||0)%order.length;P.bIdx=vi+1;save();
+ G={k:'build',build:true};BS={v:VEH[order[vi]],wrong:0,placed:0};show('build');
+ requestAnimationFrame(setupBuild);
+}
+function setupBuild(){
+ const V=BS.v,t=T(),ep=epoch,lv=skill(P,'build').lv,n=Math.min(V.order.length,P.age===2?3:P.age===5?6:5);
+ const ids=V.order.slice(0,n),labs=buildLabels(n,lv);
+ // use the whole screen height: the tray grows so parts are big enough for small fingers
+ const br=$('.bstage').getBoundingClientRect(),H=Math.round(Math.max(450,Math.min(760,400*br.height/Math.max(1,br.width))));bsvg.setAttribute('viewBox',`0 0 400 ${H}`);
+ BS.slots=ids.map((id,i)=>({id,lab:labs[i],done:false,wr:0}));
+ const isSlot=id=>ids.includes(id);
+ let h=`<rect x="4" y="34" width="392" height="232" rx="22" fill="#28414a"/><path d="M4 238H396" stroke="#3d5a64" stroke-width="3"/>`;
+ h+=`<g id="veh"><g fill="none" stroke="#d5dde3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${V.frame}</g>`;
+ for(const id of V.draw)h+=isSlot(id)?`<g class="slot" data-id="${id}">${V.parts[id]}</g>`:V.parts[id];
+ h+=`<g id="bqs"></g></g>`;
+ h+=`<rect x="4" y="282" width="392" height="${H-288}" rx="22" fill="var(--card)"/>`;
+ h+=BS.slots.map((sl,i)=>`<g class="part home" data-i="${i}"><g class="shape">${V.parts[sl.id]}</g><g class="ba">${badge(false,sl.lab.a)}</g></g>`).join('');
+ bsvg.innerHTML=h;
+ // slot centres and question badges
+ BS.slots.forEach((sl,i)=>{const bb=bsvg.querySelector(`.slot[data-id="${sl.id}"]`).getBBox();sl.cx=bb.x+bb.width/2;sl.cy=bb.y+bb.height/2;
+  $('#bqs').insertAdjacentHTML('beforeend',`<g class="bq" data-i="${i}" transform="translate(${sl.cx} ${sl.cy})">${badge(true,sl.lab.q)}</g>`)});
+ // tray: long parts (body, container) get a row of their own, the rest share rows of up to 3
+ BS.slots.forEach((sl,i)=>{sl.el=bsvg.querySelector(`.part[data-i="${i}"]`);const bb=sl.el.querySelector('.shape').getBBox();sl.bw=bb.width;sl.bh=bb.height});
+ const wide=BS.slots.filter(x=>x.bw>150).sort(()=>Math.random()-.5),small=BS.slots.filter(x=>x.bw<=150).sort(()=>Math.random()-.5);
+ const rowsL=wide.map(x=>[x]);for(let i=0;i<small.length;i+=3)rowsL.push(small.slice(i,i+3));rowsL.sort(()=>Math.random()-.5);
+ const ch=(H-306)/rowsL.length;
+ rowsL.forEach((row,r)=>{const cw=384/row.length;row.forEach((sl,c)=>{sl.s=Math.min(cw*.82/sl.bw,ch*.74/sl.bh,1);sl.hx=8+cw*c+cw/2;sl.hy=294+ch*r+ch/2;goHome(sl)})});
+ bubble(t[V.say]);
+ (async()=>{await say(t[V.say],false);if(ep!==epoch)return;say(t.bHow)})();
+}
+function setPart(sl,x,y,s){sl.el.style.transform=`translate(${x-sl.cx*s}px,${y-sl.cy*s}px) scale(${s})`;const dy=sl.bw<60?sl.bh/2+24/s:0;sl.el.querySelector('.ba').setAttribute('transform',`translate(${sl.cx} ${sl.cy+dy}) scale(${1/s})`)}
+function goHome(sl){sl.el.classList.add('home');setPart(sl,sl.hx,sl.hy,sl.s)}
+function svgPt(e){const p=bsvg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(bsvg.getScreenCTM().inverse())}
+let drag=null;
+function sayLab(sl){if(sl.lab.letter){const n=letterName(sl.lab.letter);if(n)say(n,false);bubble(sl.lab.a.v)}else{blurt(sl.lab.say);bubble(sl.lab.say)}}
+bsvg.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.part');if(!el||!BS||BS.done)return;const sl=BS.slots[+el.dataset.i];if(sl.done)return;
+ e.preventDefault();try{bsvg.setPointerCapture(e.pointerId)}catch(_){}
+ drag={sl,id:e.pointerId};el.classList.remove('home');el.classList.add('drag');bsvg.appendChild(el);
+ const p=svgPt(e);setPart(sl,p.x,p.y-34,1);sfx('tap');sayLab(sl);
+});
+bsvg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const p=svgPt(e);setPart(drag.sl,p.x,p.y-34,1)});
+['pointerup','pointercancel'].forEach(v=>bsvg.addEventListener(v,e=>{
+ if(!drag||e.pointerId!==drag.id)return;const sl=drag.sl,p=svgPt(e),x=p.x,y=p.y-34;drag=null;sl.el.classList.remove('drag');
+ let best=null,bd=1e9;for(const o of BS.slots)if(!o.done){const d=Math.hypot(o.cx-x,o.cy-y);if(d<bd){bd=d;best=o}}
+ if(best&&bd<60){
+  if(best===sl){placePart(sl);return}
+  BS.wrong++;sl.wr++;sfx('no');say(T().bTry);
+  if(sl.wr>=2)bsvg.querySelector(`.bq[data-i="${BS.slots.indexOf(sl)}"]`).classList.add('pulse');
+ }
+ goHome(sl);
+}));
+function placePart(sl){
+ const i=BS.slots.indexOf(sl);sl.done=true;BS.placed++;
+ sl.el.classList.add('home');sl.el.style.transform='translate(0px,0px) scale(1)';sl.el.querySelector('.ba').style.display='none';
+ bsvg.querySelector(`.slot[data-id="${sl.id}"]`).style.display='none';bsvg.querySelector(`.bq[data-i="${i}"]`).style.display='none';
+ // once it has slid in, swap it into the vehicle at the right depth (wheels in front of the body etc.)
+ setTimeout(()=>{const slot=bsvg.querySelector(`.slot[data-id="${sl.id}"]`);if(!slot||!sl.el.isConnected)return;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=BS.v.parts[sl.id];slot.parentNode.insertBefore(g,slot);sl.el.remove()},420);
+ tone(880,.08,'square',.08);tone(1320,.14,'triangle',.12,.06);
+ if(BS.placed===BS.slots.length)vehicleDone();
+}
+function engine(){const a=actx();if(!a||S.sfx===false)return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(55,t);o.frequency.exponentialRampToValueAtTime(170,t+1.3);o.frequency.exponentialRampToValueAtTime(110,t+2.2);
+ f.type='lowpass';f.frequency.value=650;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.28,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+2.3);
+ o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+2.4)}
+async function vehicleDone(){
+ const t=T(),ep=epoch;BS.done=true;
+ G.first=BS.wrong<=1;mark(G.first);
+ await wait(500);if(ep!==epoch)return;
+ tone(440,.2,'square',.1);tone(554,.25,'square',.1,.22);await wait(550);if(ep!==epoch)return;
+ const vh=$('#veh');vh.classList.add('spin');engine();say(t.bDone);
+ await wait(500);if(ep!==epoch)return;vh.style.transform='translate(560px,0px)';
+ await wait(2400);if(ep!==epoch)return;reward();
+}
+$('#bBack').onclick=()=>{drag=null;renderHome()};
+
 /* ---------- grown-ups ---------- */
 function renderGrown(){
  $('#lang').value=S.lang;$('#voiceOn').checked=S.voice;$('#sfxOn').checked=S.sfx!==false;pickVoice();
  $('#gPlayers').innerHTML=S.players.length?S.players.map((p,i)=>`<div class="pl"><div class="row" style="justify-content:space-between;margin:0"><input data-ren="${i}" value="${esc(p.name)}" maxlength="14" autocorrect="off" autocapitalize="words" spellcheck="false" aria-label="Name" style="font-weight:800;width:9em"><b style="font-size:20px"><span class="note">age ${p.age===2?'2–3':p.age===5?'5–7':'4'} · ${p.stars} stars</span></b><button class="btn ghost" data-del="${i}">Delete</button></div>
-  <table><tr><th>Skill</th><th class="r">Level</th><th class="r">Right first try</th></tr>${BY_AGE[p.age].map(k=>{const s=p.skills[k];return `<tr><td>${L.en.acts[k]}</td><td class="r">${s?s.lv+1:1} / 4</td><td class="r">${s&&s.n?Math.round(s.ok/s.n*100)+'% of '+s.n:'not played'}</td></tr>`}).join('')}</table>
+  <table><tr><th>Skill</th><th class="r">Level</th><th class="r">Right first try</th></tr>${[...BY_AGE[p.age],'build'].map(k=>{const s=p.skills[k];return `<tr><td>${L.en.acts[k]}</td><td class="r">${s?s.lv+1:1} / 4</td><td class="r">${s&&s.n?Math.round(s.ok/s.n*100)+'% of '+s.n:'not played'}</td></tr>`}).join('')}</table>
   <p class="note">Letters (${S.lang.toUpperCase()}): ABC ${(()=>{const A=ALPHA[S.lang],i=(p.wr&&p.wr.abc[S.lang])||0;return i>=A.length?'all done':'up to '+A[i]})()} · animals written ${(p.wr&&p.wr.an[S.lang])||0} · name written ${(p.wr&&p.wr.names)||0}×</p>
   <div class="row"><span class="note">Age group:</span>${[2,4,5].map(a=>`<button class="btn ghost" data-age="${i}:${a}" style="${p.age===a?'outline:3px solid var(--coral)':''}">${a===2?'2–3':a===5?'5–7':'4'}</button>`).join('')}</div></div>`).join(''):'<p class="note">No players yet.</p>';
  show('grown');
@@ -748,10 +880,10 @@ $('#pForm').onsubmit=e=>{e.preventDefault();const n=$('#pName').value.trim();if(
 
 /* ---------- wiring ---------- */
 $('#players').onclick=e=>{const c=e.target.closest('.pcard');if(!c)return;if(c.id==='newP')return openAdd();P=S.players[+c.dataset.i];renderHome();say(T().hiS,false)};
-$('#acts').onclick=e=>{const a=e.target.closest('.act');if(!a)return;WKINDS.includes(a.dataset.k)?startWrite(a.dataset.k):startGame(a.dataset.k)};
+$('#acts').onclick=e=>{const a=e.target.closest('.act');if(!a)return;const k=a.dataset.k;k==='build'?startBuild():WKINDS.includes(k)?startWrite(k):startGame(k)};
 $('#hBack').onclick=renderWho;
 $('#pBack').onclick=renderHome;
-$('#rMore').onclick=()=>G.write?startWrite(G.k):startGame(G.k);
+$('#rMore').onclick=()=>G.build?startBuild():G.write?startWrite(G.k):startGame(G.k);
 $('#rHome').onclick=renderHome;
 document.querySelectorAll('[data-say]').forEach(c=>c.onclick=()=>{const b=document.querySelector('.scr.on .bub');if(b&&b.textContent)say(b.textContent,false)});
 /* grown-ups gate: a sum a 4-year-old can't do, works with plain taps */
